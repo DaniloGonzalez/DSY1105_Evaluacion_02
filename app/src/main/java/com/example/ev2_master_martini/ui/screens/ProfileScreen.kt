@@ -18,17 +18,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,10 +77,13 @@ fun ProfileScreen(
     onCatalogOptionToggle: (String) -> Unit,
     onSaveAccount: () -> Unit,
     onSaveInterests: () -> Unit,
+    onDeleteInterests: () -> Unit,
+    onDeleteAccount: () -> Unit,
     onLargeTextChange: (Boolean) -> Unit,
     onLogout: () -> Unit
 ) {
     val context = LocalContext.current
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
     var profilePhoto by remember {
         mutableStateOf<Bitmap?>(null)
     }
@@ -94,6 +100,31 @@ fun ProfileScreen(
         if (granted) {
             cameraLauncher.launch(null)
         }
+    }
+
+    if (showDeleteAccountDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteAccountDialog = false },
+            title = { Text("Eliminar cuenta") },
+            text = {
+                Text("Se eliminarán la cuenta y los intereses guardados en este dispositivo. Esta acción no se puede deshacer.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteAccountDialog = false
+                        onDeleteAccount()
+                    }
+                ) {
+                    Text("Eliminar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteAccountDialog = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 
     if (state.isLoading) {
@@ -287,6 +318,12 @@ fun ProfileScreen(
                     ) {
                         Text("Guardar intereses")
                     }
+                    OutlinedButton(
+                        onClick = onDeleteInterests,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Eliminar intereses")
+                    }
                 }
             }
 
@@ -345,6 +382,12 @@ fun ProfileScreen(
             ) {
                 Text("Cerrar sesión")
             }
+            OutlinedButton(
+                onClick = { showDeleteAccountDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Eliminar cuenta")
+            }
         }
     }
 }
@@ -369,6 +412,8 @@ fun ProfileScreenPreview() {
             onCatalogOptionToggle = {},
             onSaveAccount = {},
             onSaveInterests = {},
+            onDeleteInterests = {},
+            onDeleteAccount = {},
             onLargeTextChange = {},
             onLogout = {}
         )

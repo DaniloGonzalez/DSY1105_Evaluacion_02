@@ -424,6 +424,16 @@ fun AppNavHost(
                     profileViewModel.saveAccount {}
                 },
                 onSaveInterests = profileViewModel::saveInterests,
+                onDeleteInterests = profileViewModel::deleteInterests,
+                onDeleteAccount = {
+                    profileViewModel.deleteAccount {
+                        navController.navigate(AppRoute.Login.route) {
+                            popUpTo(AppRoute.Home.route) {
+                                inclusive = true
+                            }
+                        }
+                    }
+                },
                 onLargeTextChange = profileViewModel::onLargeTextChange,
                 onLogout = {
                     profileViewModel.logout {

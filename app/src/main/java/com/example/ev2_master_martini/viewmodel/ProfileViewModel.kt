@@ -37,6 +37,27 @@ class ProfileViewModel(
         }
     }
 
+    fun deleteAccount(onComplete: () -> Unit) {
+        viewModelScope.launch {
+            userRepository.deleteAccount()
+            onComplete()
+        }
+    }
+
+    fun deleteInterests() {
+        viewModelScope.launch {
+            userRepository.deleteInterests()
+            _uiState.update {
+                it.copy(
+                    businessType = "",
+                    businessSize = "",
+                    catalogOptions = emptySet(),
+                    saveMessage = "Intereses eliminados"
+                )
+            }
+        }
+    }
+
     private fun loadProfile() {
         viewModelScope.launch {
             val account = userRepository.getAccount().first()

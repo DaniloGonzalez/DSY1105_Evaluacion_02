@@ -59,6 +59,22 @@ class UserRepository(
         }
     }
 
+    /** Elimina los datos de la cuenta, sus intereses y la sesión local. */
+    suspend fun deleteAccount() {
+        context.userDataStore.edit { preferences ->
+            preferences.remove(Keys.name)
+            preferences.remove(Keys.email)
+            preferences.remove(Keys.password)
+            preferences.remove(Keys.phone)
+            preferences.remove(Keys.address)
+            preferences.remove(Keys.rut)
+            preferences.remove(Keys.businessType)
+            preferences.remove(Keys.businessSize)
+            preferences.remove(Keys.catalogOptions)
+            preferences[Keys.sessionActive] = false
+        }
+    }
+
     fun getAccount(): Flow<UserAccount?> {
         return context.userDataStore.data.map { preferences ->
             createAccountOrNull(preferences)
@@ -98,6 +114,15 @@ class UserRepository(
             preferences[Keys.businessType] = interests.businessType
             preferences[Keys.businessSize] = interests.businessSize
             preferences[Keys.catalogOptions] = interests.catalogOptions.joinToString("|||")
+        }
+    }
+
+    /** Elimina únicamente las preferencias de negocio y catálogo. */
+    suspend fun deleteInterests() {
+        context.userDataStore.edit { preferences ->
+            preferences.remove(Keys.businessType)
+            preferences.remove(Keys.businessSize)
+            preferences.remove(Keys.catalogOptions)
         }
     }
 
