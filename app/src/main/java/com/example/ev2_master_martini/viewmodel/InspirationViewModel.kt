@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
  * El detalle (lookup.php) lo maneja [InspirationDetailViewModel].
  */
 class InspirationViewModel(
-    private val inspirationRepository: InspirationRepository
+    private val inspirationRepository: InspirationRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(InspirationUiState(isLoading = true))
@@ -71,7 +71,7 @@ class InspirationViewModel(
                         it.copy(
                             isLoading = false,
                             selectedCategory = null,
-                            recipes = listOfNotNull(recipe)
+                            recipes = listOfNotNull(recipe),
                         )
                     }
                 }

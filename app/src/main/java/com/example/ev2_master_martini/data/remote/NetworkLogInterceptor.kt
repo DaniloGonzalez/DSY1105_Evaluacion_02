@@ -18,8 +18,8 @@ class NetworkLogInterceptor : Interceptor {
                 url = request.url.toString(),
                 code = response.code,
                 durationMs = duration,
-                timestamp = System.currentTimeMillis()
-            )
+                timestamp = System.currentTimeMillis(),
+            ),
         )
 
         return response
