@@ -1,5 +1,6 @@
 package com.example.ev2_master_martini.data.remote
 
+import com.example.ev2_master_martini.BuildConfig
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -10,9 +11,13 @@ import java.util.concurrent.TimeUnit
 
 object SpringApiClient {
 
-    // Emulador Android -> computador anfitrión. Para un teléfono físico,
-    // sustituye 10.0.2.2 por la IP local del computador con Spring Boot.
-    const val BASE_URL = "http://10.0.2.2:8080/"
+    // En desarrollo se usa el túnel ADB configurado en las instrucciones del API.
+    // Release conserva la dirección especial del emulador Android.
+    val BASE_URL = if (BuildConfig.DEBUG) {
+        "http://127.0.0.1:8080/"
+    } else {
+        "http://10.0.2.2:8080/"
+    }
 
     private val json = Json {
         ignoreUnknownKeys = true

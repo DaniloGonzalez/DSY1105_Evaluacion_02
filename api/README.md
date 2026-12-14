@@ -87,6 +87,20 @@ Para eventos, el formato es:
 }
 ```
 
+## Datos de demostración
+
+La base de datos local de este entorno queda con un producto y un evento de muestra. En una base vacía, ejecuta estos comandos una sola vez para crear datos visibles en «Administrar productos» y «Administrar eventos»; XAMPP conserva los registros y el repositorio no guarda datos personales de la base.
+
+```bash
+curl -i -X POST http://localhost:8080/api/productos \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Cobertura bitter 70%","category":"Chocolateria","description":"Cobertura premium para reposteria","price":6490,"stock":10}'
+
+curl -i -X POST http://localhost:8080/api/eventos \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Taller de chocolateria Master Martini","eventDate":"20 de diciembre de 2026","location":"Santiago, Chile","description":"Demostracion practica de templado, bombones y coberturas.","availability":"10 cupos disponibles"}'
+```
+
 ## Probar con curl
 
 Crear:
@@ -122,16 +136,15 @@ Validaciones: nombre y categoría obligatorios; precio y stock deben ser mayores
 
 ## Consumir desde Android
 
-Las pantallas «Catálogo → Administrar productos» y «Eventos → Administrar eventos» usan Retrofit (`SpringApiClient`) para llamar a sus CRUD. En el emulador, la URL base es `http://10.0.2.2:8080/`; para un teléfono físico, configura en `SpringApiClient.kt` la IP local del computador y conecta ambos dispositivos a la misma red. `localhost` dentro de Android apunta al propio teléfono/emulador.
+Las pantallas «Catálogo → Administrar productos» y «Eventos → Administrar eventos» usan Retrofit (`SpringApiClient`) para llamar a los CRUD de Spring Boot. En la variante debug, la app usa `http://127.0.0.1:8080/` y necesita el túnel ADB hacia la API. En la variante release conserva `http://10.0.2.2:8080/`, dirección especial del emulador Android. Para un teléfono físico se requiere configurar la IP local del computador y que ambos estén en la misma red; para distribuir la app, despliega Spring Boot con HTTPS.
 
-Los GET de recetas usan otro Retrofit (`ApiClient`) con base URL `https://www.themealdb.com/` y no dependen de Spring Boot. La variante debug permite el HTTP local requerido para el CRUD; la variante release no habilita tráfico HTTP sin cifrar. Para distribuir la app, despliega Spring Boot con HTTPS y configura esa URL en el cliente.
+Los GET de recetas usan otro Retrofit (`ApiClient`) con base URL `https://www.themealdb.com/` y no dependen de Spring Boot. La variante debug permite el HTTP local requerido para el CRUD; la variante release no habilita tráfico HTTP sin cifrar.
 
-### Si el emulador no alcanza `10.0.2.2`
+### Iniciar y conectar la app debug
 
-En algunos entornos macOS, el emulador puede agotar el tiempo al intentar conectarse al host. Como alternativa de diagnóstico, crea un túnel:
+1. Inicia XAMPP y asegúrate de que MySQL/MariaDB esté activo.
+2. En otra terminal, desde `api/`, ejecuta `mvn spring-boot:run` y espera a que Spring Boot indique que inició en el puerto 8080.
+3. Con el emulador conectado, ejecuta `adb reverse tcp:8080 tcp:8080`.
+4. Ejecuta la variante debug de Android Studio y abre «Catálogo → Administrar productos» o «Eventos → Administrar eventos».
 
-```bash
-adb reverse tcp:8080 tcp:8080
-```
-
-Para comprobarlo, cambia temporalmente `SpringApiClient.BASE_URL` a `http://127.0.0.1:8080/`, instala/ejecuta la variante debug y luego devuelve la URL a `http://10.0.2.2:8080/`. La conexión por túnel se comprobó mostrando un producto de MariaDB en la pantalla Android. No generes ni entregues el APK con la URL temporal a `127.0.0.1`; el emulador requiere que el túnel ADB siga activo.
+El túnel debe seguir activo durante el uso de la app; si reinicias el emulador, vuelve a ejecutar el comando `adb reverse`. En un teléfono físico no sirve `127.0.0.1` ni `10.0.2.2`; cambia `SpringApiClient.BASE_URL` por la IP de tu computador y habilita HTTPS para una build de distribución.
