@@ -2,6 +2,7 @@ package com.example.ev2_master_martini.data
 
 import android.content.Context
 import com.example.ev2_master_martini.data.remote.ApiClient
+import com.example.ev2_master_martini.data.remote.SpringApiClient
 
 /**
  * CAMBIO REALIZADO (separación de responsabilidades):
@@ -24,4 +25,10 @@ class AppContainer(context: Context) {
     // Repositorio de la API externa, construido con el servicio Retrofit.
     val inspirationRepository: InspirationRepository =
         InspirationRepository(ApiClient.mealApiService)
+
+    // CRUD de productos del backend local Spring Boot.
+    val productsRepository: ProductsRepository =
+        ProductsRepository(SpringApiClient.productApiService)
+    val eventsApiRepository: EventsApiRepository =
+        EventsApiRepository(SpringApiClient.eventApiService)
 }

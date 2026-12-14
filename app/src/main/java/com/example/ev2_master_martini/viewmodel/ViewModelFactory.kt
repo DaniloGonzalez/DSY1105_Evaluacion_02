@@ -53,6 +53,12 @@ class ViewModelFactory(
             modelClass.isAssignableFrom(InspirationDetailViewModel::class.java) ->
                 InspirationDetailViewModel(container.inspirationRepository)
 
+            modelClass.isAssignableFrom(ProductsViewModel::class.java) ->
+                ProductsViewModel(container.productsRepository)
+
+            modelClass.isAssignableFrom(EventManagementViewModel::class.java) ->
+                EventManagementViewModel(container.eventsApiRepository)
+
             else -> throw IllegalArgumentException(
                 "ViewModel no soportado: ${modelClass.name}"
             )

@@ -23,6 +23,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +56,8 @@ fun CatalogScreen(
     onHomeClick: () -> Unit,
     onEventsClick: () -> Unit,
     onRecipesClick: () -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onProductsClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -90,6 +92,15 @@ fun CatalogScreen(
                 text = "Explora nuestros contenidos técnicos.",
                 style = MaterialTheme.typography.bodyLarge
             )
+
+            OutlinedButton(
+                onClick = onProductsClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+            ) {
+                Text("Administrar productos")
+            }
 
             // Filtros por categoría (FilterChips), desplazables horizontalmente
             // para no desbordar en pantallas pequeñas (accesibilidad).
@@ -203,7 +214,8 @@ fun CatalogScreenPreview() {
             onHomeClick = {},
             onEventsClick = {},
             onRecipesClick = {},
-            onProfileClick = {}
+            onProfileClick = {},
+            onProductsClick = {}
         )
     }
 }

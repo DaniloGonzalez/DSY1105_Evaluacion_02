@@ -18,7 +18,8 @@ Aplicación móvil de demostración desarrollada para el ramo **Desarrollo de Ap
 - StateFlow para observar y actualizar el estado de las pantallas
 - DataStore Preferences para la persistencia local
 - Media3 para el contenido audiovisual
-- **Retrofit + OkHttp + kotlinx.serialization** para el consumo de la API externa
+- **Retrofit + OkHttp + kotlinx.serialization** con clientes separados para TheMealDB y Spring Boot
+- **Spring Boot + Spring Data JPA + MySQL/MariaDB (XAMPP)** para el CRUD remoto de productos
 - **Coil** para la carga de imágenes remotas
 
 ## Funcionalidades implementadas
@@ -31,6 +32,7 @@ Aplicación móvil de demostración desarrollada para el ramo **Desarrollo de Ap
 - Cuestionario de tipo/tamaño de negocio e intereses de contenido.
 - Pantalla de inicio con recomendaciones y eventos de demostración.
 - Secciones para explorar contenidos, recetas y eventos, con sus pantallas de detalle.
+- Administración de productos desde Catálogo y de eventos desde Eventos: listar, crear, editar y eliminar mediante CRUD Spring Boot.
 - Contacto de ventas desde el contenido (llamada y correo mediante recursos nativos).
 - Acceso a la cámara para la foto de perfil.
 - **Sección "Inspírate con recetas del mundo"** que consume la API externa TheMealDB: buscador, categorías, receta aleatoria y detalle, con imágenes remotas.
@@ -40,25 +42,30 @@ Aplicación móvil de demostración desarrollada para el ramo **Desarrollo de Ap
 
 El contenido del catálogo, recetas y eventos locales es de demostración. No hay cuentas precargadas: para probar el acceso, primero se debe registrar una cuenta desde la app.
 
-## API externa utilizada
+## APIs utilizadas
 
-- **Nombre:** TheMealDB
-- **Base URL:** `https://www.themealdb.com/`
-- **Autenticación:** no requiere API key (versión pública v1, HTTPS).
+La app usa dos servicios HTTP independientes:
 
-### Endpoints utilizados
+- **TheMealDB:** Retrofit consulta directamente su API pública HTTPS para buscar recetas, obtener categorías, filtrar, pedir una receta aleatoria y cargar detalles. No requiere API key.
+- **Spring Boot:** una segunda instancia de Retrofit consume los CRUD de productos y eventos persistidos en MySQL/MariaDB de XAMPP.
 
-| Método | Endpoint | Uso en la app |
-|--------|----------|---------------|
-| GET | `api/json/v1/1/search.php?s={nombre}` | Buscador de la sección "Inspírate" |
-| GET | `api/json/v1/1/categories.php` | Chips de categoría |
-| GET | `api/json/v1/1/filter.php?c={categoría}` | Filtrado por categoría |
-| GET | `api/json/v1/1/random.php` | Botón "Sorpréndeme" |
-| GET | `api/json/v1/1/lookup.php?i={id}` | Pantalla de detalle de la receta |
+| Servicio | Base URL durante el desarrollo | Uso |
+|---|---|---|
+| TheMealDB | `https://www.themealdb.com/` | Recetas y categorías |
+| Spring Boot | `http://10.0.2.2:8080/` en emulador | CRUD de productos y eventos |
 
-Las llamadas pueden verificarse en vivo en la **Consola de red** de la app (ícono/chip de la sección de Home).
+Las consultas de recetas se muestran en la **Consola de red** de la app. La cuenta y preferencias de usuario continúan guardándose localmente con DataStore.
 
-> **Microservicios:** este entregable **no incluye microservicios con Spring Boot** (decisión de alcance del equipo). La persistencia de datos de usuario se resuelve localmente con DataStore.
+### Ejecutar la API
+
+1. Iniciar MySQL en XAMPP y crear la base de datos `martini_db` en phpMyAdmin.
+2. Desde la carpeta `api/`, ejecutar `mvn spring-boot:run`.
+3. Abrir «Catálogo» → «Administrar productos» o «Eventos» → «Administrar eventos». El emulador llega al computador con `http://10.0.2.2:8080/`; un teléfono físico requiere configurar la IP local del computador.
+4. Los CRUD usan `/api/productos` y `/api/eventos` con métodos GET, POST, PUT y DELETE.
+
+La guía con ejemplos de JSON y configuración está en [api/README.md](api/README.md).
+
+Si XAMPP no está disponible, se puede usar MariaDB local en Docker como alternativa de desarrollo. El comando y la conexión están documentados en `api/README.md`; el microservicio Spring Boot sigue siendo el mismo.
 
 ## Pasos para ejecutar
 
@@ -86,14 +93,11 @@ Las llamadas pueden verificarse en vivo en la **Consola de red** de la app (íco
    ./gradlew :app:assembleRelease
    ```
    El artefacto queda en `app/build/outputs/apk/release/`.
-5. Dejar en el repositorio: el APK firmado, la llave `mastermartini.jks` y la configuración (`keystore.properties`).
+5. El APK queda en `app/build/outputs/apk/release/app-release.apk`.
+6. Conserva `mastermartini.jks` y `keystore.properties` en un respaldo privado. Ambos están excluidos de Git: no subas la llave ni sus contraseñas al repositorio.
+7. Para validar la firma, usa `apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk`.
 
-> Si `keystore.properties` no existe, el proyecto compila igual (release sin firmar): la firma se habilita automáticamente cuando la llave está presente.
-
-### Captura del APK firmado y la llave
-
-<!-- Reemplazar por la captura real antes de la entrega -->
-`(Insertar aquí la captura de: APK firmado en app/build/outputs/apk/release/ + archivo mastermartini.jks + keystore.properties)`
+> Si `keystore.properties` no existe, el proyecto compila sin firma. La configuración de firma se activa automáticamente cuando se crea el archivo local.
 
 ## Organización general del código
 

@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firma de APK: nunca subir llaves ni contraseñas
+keystore.properties
+*.jks
+*.keystore
+.keystore-pass

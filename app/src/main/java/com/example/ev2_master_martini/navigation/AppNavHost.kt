@@ -21,17 +21,20 @@ import com.example.ev2_master_martini.ui.screens.CatalogScreen
 import com.example.ev2_master_martini.ui.screens.ContactSalesScreen
 import com.example.ev2_master_martini.ui.screens.ContentDetailScreen
 import com.example.ev2_master_martini.ui.screens.EventDetailScreen
+import com.example.ev2_master_martini.ui.screens.EventManagementScreen
 import com.example.ev2_master_martini.ui.screens.EventsScreen
 import com.example.ev2_master_martini.ui.screens.HomeScreen
 import com.example.ev2_master_martini.ui.screens.InspirationDetailScreen
 import com.example.ev2_master_martini.ui.screens.InterestsScreen
 import com.example.ev2_master_martini.ui.screens.LoginScreen
 import com.example.ev2_master_martini.ui.screens.ProfileScreen
+import com.example.ev2_master_martini.ui.screens.ProductsScreen
 import com.example.ev2_master_martini.ui.screens.RecipeDetailScreen
 import com.example.ev2_master_martini.ui.screens.RecipesScreen
 import com.example.ev2_master_martini.ui.screens.RegisterScreen
 import com.example.ev2_master_martini.ui.screens.SplashScreen
 import com.example.ev2_master_martini.viewmodel.CatalogViewModel
+import com.example.ev2_master_martini.viewmodel.EventManagementViewModel
 import com.example.ev2_master_martini.viewmodel.EventsViewModel
 import com.example.ev2_master_martini.viewmodel.HomeViewModel
 import com.example.ev2_master_martini.viewmodel.InspirationDetailViewModel
@@ -39,6 +42,7 @@ import com.example.ev2_master_martini.viewmodel.InspirationViewModel
 import com.example.ev2_master_martini.viewmodel.InterestsViewModel
 import com.example.ev2_master_martini.viewmodel.LoginViewModel
 import com.example.ev2_master_martini.viewmodel.ProfileViewModel
+import com.example.ev2_master_martini.viewmodel.ProductsViewModel
 import com.example.ev2_master_martini.viewmodel.RecipesViewModel
 import com.example.ev2_master_martini.viewmodel.RegisterViewModel
 import com.example.ev2_master_martini.viewmodel.SplashViewModel
@@ -262,7 +266,24 @@ fun AppNavHost(
                 },
                 onProfileClick = {
                     navigateToMain(AppRoute.Profile.route)
+                },
+                onProductsClick = {
+                    navController.navigate(AppRoute.Products.route)
                 }
+            )
+        }
+
+        composable(AppRoute.Products.route) {
+            val productsViewModel: ProductsViewModel = viewModel(factory = factory)
+            val productsState by productsViewModel.uiState.collectAsState()
+
+            ProductsScreen(
+                state = productsState,
+                onBack = { navController.popBackStack() },
+                onRefresh = productsViewModel::loadProducts,
+                onCreateProduct = productsViewModel::createProduct,
+                onUpdateProduct = productsViewModel::updateProduct,
+                onDeleteProduct = productsViewModel::deleteProduct
             )
         }
 
@@ -376,7 +397,25 @@ fun AppNavHost(
                     navController.navigate(
                         "${AppRoute.EventDetail.route}/$eventId"
                     )
+                },
+                onManageEvents = {
+                    navController.navigate(AppRoute.ManageEvents.route)
                 }
+            )
+        }
+
+        composable(AppRoute.ManageEvents.route) {
+            val eventManagementViewModel: EventManagementViewModel =
+                viewModel(factory = factory)
+            val eventState by eventManagementViewModel.uiState.collectAsState()
+
+            EventManagementScreen(
+                state = eventState,
+                onBack = { navController.popBackStack() },
+                onRefresh = eventManagementViewModel::loadEvents,
+                onCreateEvent = eventManagementViewModel::createEvent,
+                onUpdateEvent = eventManagementViewModel::updateEvent,
+                onDeleteEvent = eventManagementViewModel::deleteEvent
             )
         }
 

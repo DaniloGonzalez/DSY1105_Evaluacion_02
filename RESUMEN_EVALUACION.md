@@ -11,8 +11,8 @@ Tecnologías principales:
 - Navigation Compose para cambiar de pantalla.
 - MVVM con ViewModels y estado observable mediante StateFlow.
 - DataStore Preferences para persistencia local.
-- Retrofit y OkHttp para llamadas HTTP.
-- TheMealDB como API externa de recetas.
+- Retrofit y OkHttp con dos clientes: TheMealDB para recetas y Spring Boot para los CRUD.
+- Spring Boot, Spring Data JPA y MySQL/MariaDB de XAMPP para productos y eventos.
 - Coil para cargar imágenes remotas.
 - Media3 para contenido audiovisual.
 
@@ -56,34 +56,33 @@ Por ejemplo, para buscar una receta:
       → StateFlow
       → Compose actualiza resultados
 
-## 4. Puntos de la pauta
+## 4. Requisitos del examen y estado del proyecto
 
-| Punto | Estado actual |
+| Requisito del examen | Estado y evidencia |
 |---|---|
-| Diseño visual funcional con Material 3 | Implementado con Jetpack Compose y componentes Material 3. |
-| Formularios validados | Implementados para registro, acceso y edición del perfil. Se valida correo, teléfono, RUT, dirección y contraseña. |
-| Navegación fluida | Implementada con Navigation Compose entre bienvenida, acceso, registro, intereses, Inicio, catálogo, recetas, eventos, detalles y perfil. |
-| Gestión de estado | Implementada mediante ViewModels y StateFlow observado por Compose. |
-| Almacenamiento local | Implementado con DataStore para cuenta, sesión, intereses y preferencia de texto grande. |
-| Consumo de APIs externas | Implementado con Retrofit para TheMealDB; incluye búsqueda, categorías, receta aleatoria y consulta de detalle. |
-| Conexión con microservicios en Spring Boot | **Pendiente.** Este repositorio no contiene un backend Spring Boot. Los datos del usuario se guardan localmente. TheMealDB es un servicio externo, no un microservicio propio. |
-| Pruebas unitarias | **Pendientes como cobertura real.** Los archivos presentes son ejemplos iniciales (una suma y una comprobación del contexto); no prueban validaciones ni flujos principales. |
-| Generación de APK firmado | **Preparación parcial.** Gradle admite configurar firma, pero solo está la plantilla keystore.properties.example; no se encontró llave .jks, configuración real ni APK en el repositorio. |
-| Documentación técnica | README disponible con tecnologías, funcionalidades, endpoints y pasos para ejecutar. Esta guía resume el funcionamiento y las brechas respecto de la pauta. |
+| Diseño visual estructurado y navegación coherente | Implementado con Jetpack Compose, Material 3 y Navigation Compose. Se puede recorrer bienvenida, acceso, registro, Inicio, catálogo, eventos, recetas, perfil y administración. |
+| Validación de formularios con retroalimentación por campo | Registro y perfil muestran errores junto a sus campos. Los formularios CRUD de productos y eventos también indican los campos inválidos. |
+| Gestión de estado y separación de lógica e interfaz | Implementadas con ViewModels, StateFlow, repositorios y servicios; los composables emiten eventos y representan el estado recibido. |
+| Animaciones funcionales y respuestas dinámicas | Hay transiciones entre destinos y animaciones de contenido; formularios y llamadas muestran estados de carga, éxito y error. |
+| Consumo de APIs externas e integración con recursos nativos | Retrofit consulta TheMealDB directamente. La app también usa cámara y acciones nativas de llamada/correo. |
+| Conexión con microservicios desarrollados en Spring Boot | Implementada localmente: Android consume CRUD de productos y eventos. Spring Boot guarda los datos en MySQL/MariaDB de XAMPP. |
+| Principios de programación orientada a objetos | Aplicados mediante entidades, DTOs, interfaces de servicio, repositorios, servicios Spring, ViewModels y separación de responsabilidades. |
+| Ejecución de pruebas unitarias y validación de resultados | Ejecutado el 14-12-2026 con `bash gradlew :app:testDebugUnitTest`: 27 pruebas, 0 fallidas y 0 omitidas (`BUILD SUCCESSFUL`). Reporte HTML en `app/build/reports/tests/testDebugUnitTest/index.html`. |
+| Generación del APK firmado y documentación técnica | APK release generado en `app/build/outputs/apk/release/app-release.apk` y verificado con `apksigner` (firma v2, un certificado RSA 2048). Instrucciones actualizadas en README y `api/README.md`; llave y credenciales quedan excluidas de Git. |
 
-La compilación Kotlin y la tarea lintDebug finalizaron correctamente durante la revisión. Esto confirma que el proyecto compila y pasa esa tarea de análisis; no equivale a probar todos los flujos ni a demostrar que exista un APK firmado.
+La API Spring Boot se inició con MariaDB local en Docker porque el XAMPP instalado en este Mac no puede ejecutar sus binarios («Bad CPU type in executable»). Se verificaron GET, POST, PUT y DELETE para productos y eventos desde el computador, con respuestas HTTP 200/201/204. También se comprobó que Android muestra el producto servido por la API usando `adb reverse` y una URL temporal local; luego se eliminó el registro de prueba. La URL estándar `10.0.2.2` se restauró en el código.
 
-## 5. Qué falta para completar toda la pauta
+## 5. Pendientes (sin incluir la presentación)
 
-1. Crear un backend Spring Boot y conectarlo a una base de datos.
-2. Definir endpoints propios, por ejemplo registro e inicio de sesión, y conectarlos desde Android con Retrofit.
-3. Agregar pruebas unitarias para validaciones y lógica de ViewModels/repositorios.
-4. Generar una llave propia y un APK release firmado.
-5. Mantener la llave y sus contraseñas privadas; no subirlas al repositorio.
+1. Probar la conexión desde un teléfono físico: configurar en `SpringApiClient.kt` la IP LAN del computador y mantener ambos equipos en la misma red.
+2. Si se requiere usar el APK fuera de la red local, desplegar Spring Boot en un servidor con HTTPS y cambiar la URL de producción; el APK actual apunta al backend local del emulador.
+3. La presentación queda fuera de este trabajo, según la instrucción del usuario; usar la plantilla oficial `Hito3_DSY1105_Aplicaciones_Moviles.pptx` por separado.
+
+**Nota del emulador de este Mac:** `10.0.2.2:8080` agotó el tiempo de espera. La guía `api/README.md` incluye la alternativa de diagnóstico con `adb reverse tcp:8080 tcp:8080` y explica restaurar la URL estándar antes de generar el APK.
 
 ## 6. Guion breve para la defensa
 
-> “Master Martini es una app Android desarrollada con Kotlin, Jetpack Compose y Material 3. La navegación entre pantallas se realiza con Navigation Compose. Los ViewModels gestionan el estado con StateFlow y se comunican con repositorios. Los datos de usuario, sesión e intereses se guardan localmente con DataStore. Para recetas externas usamos Retrofit y TheMealDB, y las imágenes se cargan con Coil. La versión actual todavía no incluye un backend propio en Spring Boot y su cobertura de pruebas unitarias está pendiente.”
+> “Master Martini está desarrollada con Kotlin, Jetpack Compose y Material 3. ViewModels y StateFlow separan la interfaz de la lógica. El registro y el perfil validan los datos por campo. TheMealDB provee las recetas; Spring Boot ofrece CRUD de productos y eventos persistido en MySQL/MariaDB. También usamos recursos nativos como cámara, teléfono y correo. Para demostrar la pauta, ejecuto las pruebas unitarias y muestro su resultado; el APK release se genera firmado.”
 
 ## 7. Preguntas que podrían hacer
 
@@ -91,38 +90,41 @@ La compilación Kotlin y la tarea lintDebug finalizaron correctamente durante la
 En DataStore Preferences, dentro del almacenamiento local de la aplicación. No se envían a un servidor propio.
 
 **¿Para qué se usa Retrofit?**  
-Para llamar endpoints HTTP de TheMealDB y convertir las respuestas JSON en objetos que la app puede usar.
+La app tiene dos servicios Retrofit: uno consulta directamente TheMealDB; el otro ejecuta los CRUD de productos y eventos contra Spring Boot.
 
-**¿TheMealDB es el backend Spring Boot del proyecto?**  
-No. Es una API pública externa que entrega recetas. El repositorio no contiene un backend propio en Spring Boot.
+**¿Qué hace Spring Boot en este proyecto?**  
+Expone los CRUD de productos y eventos y guarda sus datos en MySQL/MariaDB. Se inicia en el computador mientras se usa la app en el emulador o en un teléfono conectado a la misma red.
 
 **¿Qué pasa si no hay internet?**  
 La sección de recetas externas puede mostrar un error y permite reintentar. Los datos locales de demostración y la información guardada en el dispositivo no dependen de esa API.
 
-**¿Las pruebas actuales verifican el registro?**  
-No. Las pruebas que están en el repositorio son plantillas de ejemplo; se deben agregar pruebas específicas de validación y lógica de negocio.
+**¿Las pruebas actuales verifican todo el CRUD?**  
+No necesariamente. Hay pruebas unitarias para validaciones y utilidades; la comunicación con Spring y las operaciones CRUD deben probarse también con el backend y la base de datos activos.
 
 ## 8. Archivos clave
 
 - app/src/main/java/com/example/ev2_master_martini/navigation/AppNavHost.kt: flujo de navegación.
 - app/src/main/java/com/example/ev2_master_martini/data/UserRepository.kt: persistencia local con DataStore.
 - app/src/main/java/com/example/ev2_master_martini/domain/UserValidator.kt: validaciones de cuenta.
-- app/src/main/java/com/example/ev2_master_martini/data/remote/ApiClient.kt: configuración de Retrofit y URL base.
-- app/src/main/java/com/example/ev2_master_martini/data/remote/MealApiService.kt: endpoints de TheMealDB.
-- app/src/main/java/com/example/ev2_master_martini/data/InspirationRepository.kt: conversión y acceso a recetas remotas.
+- app/src/main/java/com/example/ev2_master_martini/data/remote/ApiClient.kt y MealApiService.kt: cliente y endpoints directos de TheMealDB.
+- app/src/main/java/com/example/ev2_master_martini/data/remote/SpringApiClient.kt, ProductApiService.kt y EventApiService.kt: cliente y endpoints Retrofit.
+- app/src/main/java/com/example/ev2_master_martini/data/ProductsRepository.kt y viewmodel/ProductsViewModel.kt: CRUD de productos.
+- app/src/main/java/com/example/ev2_master_martini/data/EventsApiRepository.kt y viewmodel/EventManagementViewModel.kt: CRUD de eventos.
+- app/src/main/java/com/example/ev2_master_martini/ui/screens/ProductsScreen.kt y EventManagementScreen.kt: pantallas CRUD.
+- api/src/main/java/cl/duoc/mastermartini/api/controller/ProductController.java y EventController.java: endpoints Spring Boot.
 - app/build.gradle.kts: dependencias y configuración de firma release.
-- README.md: documentación del proyecto.
+- README.md y api/README.md: documentación de ejecución y endpoints.
 
 ## 9. Cómo funciona la conexión con TheMealDB
 
 ### Idea general
 
-La app no consulta una base de datos propia para las recetas. Se conecta por internet a TheMealDB, recibe datos en formato JSON y los presenta como tarjetas y detalles.
+La app consulta directamente TheMealDB por HTTPS para buscar recetas. El servicio Spring Boot se usa por separado para el CRUD de productos.
 
-    Compose → ViewModel → Repositorio → Retrofit/OkHttp → TheMealDB
-    Compose ← StateFlow ← ViewModel ← modelo de receta ← JSON
+    Recetas: Compose → ViewModel → InspirationRepository → ApiClient/Retrofit → TheMealDB
+    Productos: Compose → ProductsViewModel → ProductsRepository → SpringApiClient/Retrofit → Spring Boot → MySQL/MariaDB
 
-The URL base está en ApiClient.kt: https://www.themealdb.com/. MealApiService.kt declara las rutas y parámetros. No se requiere una cuenta ni API key para estas llamadas públicas.
+La URL base de recetas está en `ApiClient.kt`: `https://www.themealdb.com/`. La URL del CRUD está en `SpringApiClient.kt`: `http://10.0.2.2:8080/` para el emulador. TheMealDB no requiere API key para estas consultas públicas.
 
 ### Ejemplo: buscar “chocolate”
 
@@ -133,8 +135,8 @@ The URL base está en ApiClient.kt: https://www.themealdb.com/. MealApiService.k
    
        GET https://www.themealdb.com/api/json/v1/1/search.php?s=chocolate
 
-5. OkHttp realiza la llamada HTTP. ApiClient configura Retrofit, el convertidor JSON y límites de espera de conexión y lectura de 20 segundos. Los interceptores permiten registrar respuestas.
-6. TheMealDB responde con JSON. kotlinx.serialization lo convierte a MealResponseDto y MealDto, clases que representan la estructura recibida.
+5. OkHttp realiza la llamada HTTPS directa a TheMealDB.
+6. La API responde con JSON. kotlinx.serialization lo convierte a MealResponseDto y MealDto, clases que representan la estructura recibida.
 7. InspirationRepository transforma cada DTO a InspirationRecipe, que es el modelo simple que usa la app. En el detalle también combina los campos numerados de ingredientes y medidas.
 8. El repositorio entrega el resultado al ViewModel. Si salió bien, el ViewModel actualiza el StateFlow con recetas y quita el estado de carga; si falla, publica un mensaje de error.
 9. Compose observa ese StateFlow y actualiza la pantalla. Coil descarga y muestra las imágenes indicadas por thumbnailUrl.
@@ -143,16 +145,16 @@ Las funciones de red son suspend y se llaman dentro de viewModelScope: la espera
 
 ### Acciones y endpoints
 
-| Acción | Endpoint |
+| Acción | Solicitud directa a TheMealDB |
 |---|---|
-| Carga inicial de recetas | GET api/json/v1/1/search.php?s=chocolate |
-| Buscar por nombre | GET api/json/v1/1/search.php?s={texto} |
-| Obtener categorías | GET api/json/v1/1/categories.php |
-| Filtrar por categoría | GET api/json/v1/1/filter.php?c={categoría} |
-| Receta aleatoria | GET api/json/v1/1/random.php |
-| Cargar detalle por ID | GET api/json/v1/1/lookup.php?i={id} |
+| Carga inicial de recetas | `GET /api/json/v1/1/search.php?s=chocolate` |
+| Buscar por nombre | `GET /api/json/v1/1/search.php?s={texto}` |
+| Obtener categorías | `GET /api/json/v1/1/categories.php` |
+| Filtrar por categoría | `GET /api/json/v1/1/filter.php?c={categoría}` |
+| Receta aleatoria | `GET /api/json/v1/1/random.php` |
+| Cargar detalle por ID | `GET /api/json/v1/1/lookup.php?i={id}` |
 
-Los endpoints están en MealApiService.kt. @GET declara una ruta GET y @Query agrega un parámetro a la URL. En la carga inicial, InspirationViewModel solicita categorías y recetas de chocolate.
+Las rutas están en `MealApiService.kt`; `@GET` declara cada ruta y `@Query` agrega parámetros. En la carga inicial, InspirationViewModel solicita categorías y recetas de chocolate.
 
 ### Cómo se abre una receta
 
@@ -177,12 +179,12 @@ NetworkLogInterceptor mide el tiempo y guarda método, URL, código HTTP y hora 
 “El repositorio devuelve un error, el ViewModel lo refleja en el estado y la pantalla muestra un mensaje y la opción de reintentar. La sección necesita internet; la cuenta local no.”
 
 **¿La app se conecta a Spring Boot?**  
-“No. La llamada actual va directamente desde Android a TheMealDB. No hay un backend Spring Boot propio en este repositorio.”
+“Sí. La pantalla Administrar productos usa Retrofit para listar, crear, editar y eliminar productos en el backend Spring Boot, que los guarda en MySQL/MariaDB. Las búsquedas de recetas siguen consultando TheMealDB directamente.”
 
 ### Demostración rápida
 
-1. En Inicio, busca una receta y muestra el indicador de carga y los resultados.
-2. Abre la consola para mostrar endpoint, código HTTP y duración.
-3. Filtra por categoría.
-4. Abre una tarjeta y explica que se usa su ID para pedir el detalle.
-5. Aclara que es una API pública externa; la cuenta e intereses, en cambio, se guardan localmente con DataStore.
+1. Inicia MySQL en XAMPP y Spring Boot desde `api/`.
+2. En Catálogo, abre «Administrar productos» y muestra la lista; crea, edita y elimina un producto.
+3. En Inicio, busca una receta, abre la consola y explica que Retrofit consulta TheMealDB directamente.
+4. Filtra por categoría y abre una receta para mostrar su detalle.
+5. Aclara que los productos están en MySQL/MariaDB, mientras la cuenta e intereses se guardan localmente con DataStore.

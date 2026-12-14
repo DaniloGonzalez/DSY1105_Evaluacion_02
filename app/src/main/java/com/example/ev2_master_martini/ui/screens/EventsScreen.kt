@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -44,7 +45,8 @@ fun EventsScreen(
     onCatalogClick: () -> Unit,
     onEventsClick: () -> Unit,
     onProfileClick: () -> Unit,
-    onEventClick: (String) -> Unit
+    onEventClick: (String) -> Unit,
+    onManageEvents: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -77,6 +79,13 @@ fun EventsScreen(
             )
 
             Text("Revisa las próximas actividades de Master Martini.")
+
+            Button(
+                onClick = onManageEvents,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Administrar eventos")
+            }
 
             events.forEach { event ->
                 EventCard(
@@ -159,7 +168,8 @@ fun EventsScreenPreview() {
             onCatalogClick = {},
             onEventsClick = {},
             onProfileClick = {},
-            onEventClick = {}
+            onEventClick = {},
+            onManageEvents = {}
         )
     }
 }
